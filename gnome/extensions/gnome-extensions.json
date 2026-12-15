@@ -2,62 +2,44 @@
   {
     "uuid": "BringOutSubmenuOfPowerOffLogoutButton@pratap.fastmail.fm",
     "name": "Bring Out Submenu Of Power Off Button",
-    "version": "64",
-    "enabled": true
-  },
-  {
-    "uuid": "CoverflowAltTab@palatis.blogspot.com",
-    "name": "Coverflow Alt-Tab",
-    "version": "83",
+    "version": "66",
     "enabled": true
   },
   {
     "uuid": "SmartAutoMoveNG@lauinger-clan.de",
     "name": "Smart Auto Move NG",
-    "version": "30",
-    "enabled": false
+    "version": "78",
+    "enabled": true
   },
   {
-    "uuid": "accent-directories@taiwbi.com",
-    "name": "Accent Icons",
-    "version": "16",
-    "enabled": false
-  },
-  {
-    "uuid": "adw-gtk3-colorizer@NiffirgkcaJ.github.com",
-    "name": "adw-gtk3 Colorizer",
+    "uuid": "appindicator-hider@theophilediot.github.io",
+    "name": "AppIndicator Hider",
     "version": "3",
     "enabled": true
   },
   {
     "uuid": "appindicatorsupport@rgcjonas.gmail.com",
     "name": "AppIndicator and KStatusNotifierItem Support",
-    "version": "61",
+    "version": "",
     "enabled": true
   },
   {
     "uuid": "apps-menu@gnome-shell-extensions.gcampax.github.com",
     "name": "Apps Menu",
-    "version": "70",
-    "enabled": false
-  },
-  {
-    "uuid": "auto-accent-colour@Wartybix",
-    "name": "Auto Accent Colour",
-    "version": "19",
+    "version": "",
     "enabled": false
   },
   {
     "uuid": "auto-activities@CleoMenezesJr.github.io",
     "name": "Auto Activities",
     "version": "16",
-    "enabled": true
+    "enabled": false
   },
   {
     "uuid": "aztaskbar@aztaskbar.gitlab.com",
     "name": "App Icons Taskbar",
-    "version": "37",
-    "enabled": true
+    "version": "40",
+    "enabled": false
   },
   {
     "uuid": "background-logo@fedorahosted.org",
@@ -66,184 +48,220 @@
     "enabled": false
   },
   {
-    "uuid": "better-ibus@mechtifs",
-    "name": "Better IBus",
-    "version": "5",
-    "enabled": true
+    "uuid": "bluetooth-battery-monitor@v8v88v8v88.com",
+    "name": "Bluetooth Battery Monitor",
+    "version": "12",
+    "enabled": false
   },
   {
     "uuid": "blur-my-shell@aunetx",
     "name": "Blur my Shell",
-    "version": "70",
+    "version": "78",
     "enabled": true
   },
   {
     "uuid": "caffeine@patapon.info",
     "name": "Caffeine",
-    "version": "59",
+    "version": "61",
     "enabled": true
   },
   {
     "uuid": "clipboard-indicator@tudmotu.com",
     "name": "Clipboard Indicator",
-    "version": "69",
-    "enabled": false
+    "version": "74",
+    "enabled": true
   },
   {
     "uuid": "color-picker@tuberry",
     "name": "Color Picker",
-    "version": "47",
+    "version": "50",
+    "enabled": false
+  },
+  {
+    "uuid": "compiz-alike-magic-lamp-effect@hermes83.github.com",
+    "name": "Compiz alike magic lamp effect",
+    "version": "25",
     "enabled": false
   },
   {
     "uuid": "compiz-windows-effect@hermes83.github.com",
     "name": "Compiz windows effect",
-    "version": "27",
+    "version": "33",
     "enabled": true
+  },
+  {
+    "uuid": "copyous@boerdereinar.dev",
+    "name": "Copyous",
+    "version": "12",
+    "enabled": false
   },
   {
     "uuid": "current-monitor-window-app-switcher@thmatosbr",
     "name": "Current Monitor Window/App Switcher",
-    "version": "7",
+    "version": "9",
     "enabled": false
   },
   {
     "uuid": "custom-command-list@storageb.github.com",
     "name": "Custom Command Menu",
-    "version": "12",
+    "version": "16",
+    "enabled": false
+  },
+  {
+    "uuid": "customize-ibus@hollowman.ml",
+    "name": "Customize IBus",
+    "version": "94",
     "enabled": true
   },
   {
     "uuid": "dash-to-dock@micxgx.gmail.com",
     "name": "Dash to Dock",
-    "version": "102",
+    "version": "111",
     "enabled": true
   },
   {
-    "uuid": "dash2dock-lite@icedman.github.com",
-    "name": "Dash2Dock Animated",
-    "version": "86",
+    "uuid": "deja-window@mcast.gnomext.com",
+    "name": "Deja Window",
+    "version": "18",
     "enabled": false
   },
   {
-    "uuid": "desktop-cube@schneegans.github.com",
-    "name": "Desktop Cube",
-    "version": "30",
+    "uuid": "dim-background-windows@stephane-13.github.com",
+    "name": "Dim Background Windows",
+    "version": "25",
     "enabled": false
   },
   {
-    "uuid": "display-configuration-switcher@knokelmaat.gitlab.com",
-    "name": "Display Configuration Switcher",
-    "version": "12",
-    "enabled": false
-  },
-  {
-    "uuid": "dock-from-dash@fthx",
-    "name": "Dock from Dash",
-    "version": "76",
+    "uuid": "dock-window-preview@quivio",
+    "name": "Dock Window Preview",
+    "version": "10",
     "enabled": false
   },
   {
     "uuid": "editdesktopfiles@dannflower",
     "name": "Edit Desktop Files",
-    "version": "11",
+    "version": "14",
+    "enabled": false
+  },
+  {
+    "uuid": "extension-profiles@andbal",
+    "name": "Extension Profiles",
+    "version": "2",
+    "enabled": false
+  },
+  {
+    "uuid": "force-english-on-lock@VitalyOstanin",
+    "name": "Force English On Lock",
+    "version": "3",
     "enabled": true
   },
   {
     "uuid": "gnome-ui-tune@itstime.tech",
-    "name": "Gnome 4x UI Improvements",
-    "version": "25",
+    "name": "Gnome 4x, 5x UI Improvements",
+    "version": "28",
     "enabled": true
   },
   {
-    "uuid": "hanabi-extension@jeffshee.github.io",
-    "name": "Hanabi Extension",
+    "uuid": "gtk4-ding@smedius.gitlab.com",
+    "name": "Gtk4 Desktop Icons NG (DING)",
+    "version": "150",
+    "enabled": false
+  },
+  {
+    "uuid": "hide-dark-style@local",
+    "name": "Hide Dark Style Button",
     "version": "1",
+    "enabled": true
+  },
+  {
+    "uuid": "hotedge@jonathan.jdoda.ca",
+    "name": "Hot Edge",
+    "version": "32",
+    "enabled": false
+  },
+  {
+    "uuid": "icon-matcher@peppodev",
+    "name": "Icon Matcher",
+    "version": "14",
     "enabled": false
   },
   {
     "uuid": "junk-notification-cleaner@murar8.github.com",
     "name": "Junk Notification Cleaner",
-    "version": "6",
+    "version": "16",
     "enabled": true
   },
   {
     "uuid": "just-perfection-desktop@just-perfection",
     "name": "Just Perfection",
-    "version": "35",
+    "version": "38",
     "enabled": false
   },
   {
     "uuid": "launch-new-instance@gnome-shell-extensions.gcampax.github.com",
     "name": "Launch New Instance",
-    "version": "53",
-    "enabled": false
-  },
-  {
-    "uuid": "lineup@hedgie.tech",
-    "name": "Lineup",
-    "version": "16",
+    "version": "",
     "enabled": false
   },
   {
     "uuid": "lockkeys@vaina.lt",
     "name": "Lock Keys",
-    "version": "67",
-    "enabled": true
-  },
-  {
-    "uuid": "mprisLabel@moon-0xff.github.com",
-    "name": "Media Label and Controls (Mpris Label)",
-    "version": "41",
-    "enabled": true
-  },
-  {
-    "uuid": "native-window-placement@gnome-shell-extensions.gcampax.github.com",
-    "name": "Native Window Placement",
-    "version": "70",
+    "version": "72",
     "enabled": false
   },
   {
-    "uuid": "notification-configurator@exposedcat",
-    "name": "Notification Configurator",
-    "version": "15",
+    "uuid": "notification-position@drugo.dev",
+    "name": "Notification Banner Position",
+    "version": "23",
+    "enabled": true
+  },
+  {
+    "uuid": "overviewbackground@github.com.orbitcorrection",
+    "name": "Overview Background",
+    "version": "28",
+    "enabled": false
+  },
+  {
+    "uuid": "panel-corners@aunetx",
+    "name": "Panel corners",
+    "version": "16",
     "enabled": true
   },
   {
     "uuid": "panel-workspace-scroll@polymeilex.github.io",
     "name": "Panel Workspace Scroll",
-    "version": "7",
+    "version": "9",
     "enabled": true
+  },
+  {
+    "uuid": "panelScroll@sun.wxg@gmail.com",
+    "name": "panel scroll",
+    "version": "34",
+    "enabled": false
   },
   {
     "uuid": "places-menu@gnome-shell-extensions.gcampax.github.com",
     "name": "Places Status Indicator",
-    "version": "74",
+    "version": "",
     "enabled": false
   },
   {
     "uuid": "power-off-options@axelitama.github.io",
     "name": "Power Off Options",
-    "version": "7",
-    "enabled": false
-  },
-  {
-    "uuid": "primary_input_on_lockscreen@sagidayan.com",
-    "name": "Primary Input on LockScreen",
-    "version": "11",
-    "enabled": true
-  },
-  {
-    "uuid": "privacy-indicators-accent-color@sopht.li",
-    "name": "Privacy Indicators Accent Color",
-    "version": "7",
+    "version": "9",
     "enabled": false
   },
   {
     "uuid": "quick-lang-switch@ankostis.gmail.com",
     "name": "Quick Lang Switch",
-    "version": "16",
-    "enabled": true
+    "version": "18",
+    "enabled": false
+  },
+  {
+    "uuid": "quick-settings-audio-panel@rayzeq.github.io",
+    "name": "Quick Settings Audio Panel",
+    "version": "108",
+    "enabled": false
   },
   {
     "uuid": "quick-settings-tweaks@qwreey",
@@ -254,73 +272,115 @@
   {
     "uuid": "quicksettings-audio-devices-hider@marcinjahn.com",
     "name": "Quick Settings Audio Devices Hider",
-    "version": "17",
+    "version": "20",
+    "enabled": true
+  },
+  {
+    "uuid": "quicksettings-audio-devices-renamer@marcinjahn.com",
+    "name": "Quick Settings Audio Devices Renamer",
+    "version": "9",
     "enabled": true
   },
   {
     "uuid": "restartto@tiagoporsch.github.io",
     "name": "Restart To",
+    "version": "19",
+    "enabled": true
+  },
+  {
+    "uuid": "rounded-window-corners@fxgn",
+    "name": "Rounded Window Corners Reborn",
+    "version": "26",
+    "enabled": false
+  },
+  {
+    "uuid": "rounded-windows@marcosgt.github.io",
+    "name": "Rounded Window Corners",
+    "version": "1",
+    "enabled": false
+  },
+  {
+    "uuid": "runcat@kolesnikov.se",
+    "name": "RunCat",
+    "version": "37",
+    "enabled": true
+  },
+  {
+    "uuid": "screencast.extra.feature@wissle.me",
+    "name": "Screencast extra Feature",
     "version": "10",
-    "enabled": false
+    "enabled": true
   },
   {
-    "uuid": "screenshort-cut@pauloimon",
-    "name": "Screenshort-cut",
+    "uuid": "smart-pause-resume@erenseymen.github.io",
+    "name": "Smart Pause & Resume",
     "version": "5",
-    "enabled": false
-  },
-  {
-    "uuid": "sound-percentage@subashghimire.info.np",
-    "name": "Sound percentage",
-    "version": "2",
-    "enabled": false
+    "enabled": true
   },
   {
     "uuid": "status-area-horizontal-spacing@mathematical.coffee.gmail.com",
     "name": "Status Area Horizontal Spacing",
-    "version": "31",
+    "version": "33",
     "enabled": true
-  },
-  {
-    "uuid": "steal-my-focus-window@steal-my-focus-window",
-    "name": "Steal my focus window",
-    "version": "6",
-    "enabled": false
   },
   {
     "uuid": "system-monitor@gnome-shell-extensions.gcampax.github.com",
     "name": "System Monitor",
-    "version": "14",
+    "version": "23",
+    "enabled": true
+  },
+  {
+    "uuid": "tiling-assistant@leleat-on-github",
+    "name": "Tiling Assistant",
+    "version": "56",
+    "enabled": false
+  },
+  {
+    "uuid": "top-bar-organizer-plus@shibasishpaul.github.com",
+    "name": "Top Bar Organizer Plus",
+    "version": "5",
     "enabled": true
   },
   {
     "uuid": "update-extension@purejava.org",
     "name": "Fedora Linux Update Indicator",
-    "version": "34",
+    "version": "46",
     "enabled": true
+  },
+  {
+    "uuid": "usb-notify@jiesou.github.io",
+    "name": "USB Notify",
+    "version": "9",
+    "enabled": false
   },
   {
     "uuid": "user-theme@gnome-shell-extensions.gcampax.github.com",
     "name": "User Themes",
-    "version": "69",
+    "version": "78",
     "enabled": true
   },
   {
-    "uuid": "window-commander@gnikolaos.gr",
-    "name": "Window Commander",
-    "version": "8",
+    "uuid": "weatheroclock@CleoMenezesJr.github.io",
+    "name": "Weather O'Clock",
+    "version": "26",
     "enabled": true
   },
   {
     "uuid": "window-list@gnome-shell-extensions.gcampax.github.com",
     "name": "Window List",
-    "version": "67",
+    "version": "",
     "enabled": false
   },
   {
-    "uuid": "wsmatrix@martin.zurowietz.de",
-    "name": "Workspace Matrix",
-    "version": "51",
+    "uuid": "winrects@cua",
+    "name": "WinRects",
+    "version": "8",
+    "enabled": false
+  },
+  {
+    "uuid": "xdock@github.com",
+    "name": "XDock",
+    "version": "105",
     "enabled": false
   }
 ]
