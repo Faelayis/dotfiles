@@ -30,7 +30,10 @@ GRUB_THEME="/efi/grub/themes/minimal/theme.txt"
 GRUB_DISABLE_RECOVERY=true
 
 # Disable submenus in boot menu
-GRUB_DISABLE_SUBMENU=y
+#GRUB_DISABLE_SUBMENU=y
 
 # Detect Windows dual-boot via os-prober
 GRUB_DISABLE_OS_PROBER=false
+
+# Disable redundant EFI BootNext menu entries
+GRUB_DISABLE_BOOTNEXT=true
