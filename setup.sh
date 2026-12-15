@@ -37,6 +37,7 @@ link_item "$REPO_DIR/git/.gitconfig" "$HOME/.gitconfig"
 link_item "$REPO_DIR/shell/fish/config.fish" "$HOME/.config/fish/config.fish"
 link_item "$REPO_DIR/shell/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 link_item "$REPO_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
+link_item "$REPO_DIR/topgrade/topgrade.toml" "$HOME/.config/topgrade.toml"
 
 # Hyprland (individual items so Lucid auto-generated colors.conf & lucid-glass.lua stay untouched)
 for item in "$REPO_DIR/hypr/"*; do
