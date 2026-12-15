@@ -1,0 +1,13 @@
+# Python / cache
+**/__pycache__/
+*.py[cod]
+
+# Lucid auto-generated theme/glass files
+hypr/colors.conf
+hypr/lucid-glass.lua
+shell/kitty/matugen-colors.conf
+shell/kitty/lucid-glass.conf
+
+# Backups & OS noise
+*.backup-*
+.DS_Store

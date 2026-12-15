@@ -1,0 +1,10 @@
+{
+  "id": "0x96f",
+  "name": "0x96f",
+  "desc": "Charcoal with cyan accents",
+  "swatchBg": "#262427",
+  "swatchAccent": "#49cae4",
+  "source": "tinted:base16/0x96f",
+  "detected": "base16",
+  "user": true
+}
