@@ -1,0 +1,11 @@
+name: Sync main submodules
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    uses: Faelayis/dotfiles/.github/workflows/submodules.yml@main
