@@ -3,23 +3,25 @@ name: Sync branch submodules
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "0 0 * * *"
+  create:
+  delete:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
 
-concurrency:
-  group: submodules
-  cancel-in-progress: false
-
 jobs:
   sync:
+    if: github.event_name != 'create' && github.event_name != 'delete' || github.event.ref_type == 'branch'
     runs-on: ubuntu-latest
+    concurrency:
+      group: submodules
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}
           submodules: true
           fetch-depth: 0
 
@@ -58,5 +60,5 @@ jobs:
             echo "No changes"
           else
             git commit -a --allow-empty-message -m ""
-            git push
+            git push origin "HEAD:$DEFAULT_BRANCH"
           fi
