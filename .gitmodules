@@ -10,3 +10,7 @@
 	path = windows
 	url = https://github.com/Faelayis/dotfiles.git
 	branch = windows
+[submodule "arch-lucid"]
+	path = arch-lucid
+	url = https://github.com/Faelayis/dotfiles.git
+	branch = arch-lucid
