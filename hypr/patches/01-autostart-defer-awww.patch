@@ -1,0 +1,12 @@
+--- a/modules/autostart.lua
++++ b/modules/autostart.lua
+@@ -3,7 +3,8 @@
+ -------------------
+ 
+  hl.on("hyprland.start", function () 
+-   hl.exec_cmd("awww-daemon")
++   -- Defer awww-daemon fallback so Lockscreen.qml starts it behind the boot lock (zero wallpaper flash)
++   -- moved to Lucid Settings > Startup: hl.exec_cmd("sh -c 'sleep 6; pgrep -x awww-daemon >/dev/null || exec awww-daemon'")
+    --hl.exec_cmd("waybar")
+    --hl.exec_cmd("swaync")
+    -- the tilting cursor modules/plugins.lua configures. Hyprland never loads a
