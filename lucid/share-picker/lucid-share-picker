@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Lucid-styled custom screen-share picker wrapper for xdg-desktop-portal-hyprland.
+set -euo pipefail
+
+ALLOW_TOKEN=0
+for arg in "$@"; do
+    case "$arg" in
+        --allow-token) ALLOW_TOKEN=1 ;;
+    esac
+done
+
+QML_ENTRY="$HOME/.config/quickshell/share-picker.qml"
+if [[ ! -f "$QML_ENTRY" ]]; then
+    exec /usr/bin/hyprland-share-picker "$@"
+fi
+
+# Match Lucid's EGL trim when no NVIDIA driver is loaded
+if [[ -z ${__EGL_VENDOR_LIBRARY_FILENAMES:-} && ! -r /proc/driver/nvidia/version && -d /usr/share/glvnd/egl_vendor.d ]]; then
+    keep=$(find /usr/share/glvnd/egl_vendor.d -name '*.json' ! -name '*nvidia*' 2>/dev/null | sort | paste -sd:)
+    if [[ -n $keep ]]; then
+        export __EGL_VENDOR_LIBRARY_FILENAMES=$keep
+    fi
+fi
+
+RESULT_FILE="$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/lucid-share-picker.XXXXXX")"
+trap 'rm -f "$RESULT_FILE"' EXIT
+
+export QS_APP_ID="lucid.share-picker"
+export LUCID_PICKER_OUT="$RESULT_FILE"
+export LUCID_ALLOW_TOKEN="$ALLOW_TOKEN"
+
+qs -p "$QML_ENTRY" -n >/dev/null 2>&1 || true
+
+if [[ -s "$RESULT_FILE" ]]; then
+    cat "$RESULT_FILE"
+    exit 0
+fi
+
+exit 1

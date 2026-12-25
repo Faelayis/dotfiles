@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SSH_ASKPASS helper backed by pinentry-qt (Qt6 + Lucid qt6ct palette).
+set -euo pipefail
+
+PROMPT="${1:-Enter passphrase}"
+ESC_PROMPT="${PROMPT//%/%%25}"
+ESC_PROMPT="${ESC_PROMPT//$'\n'/%0A}"
+
+out=$(printf 'SETTITLE SSH Authentication\nSETDESC %s\nGETPIN\nBYE\n' "$ESC_PROMPT" | /usr/bin/pinentry-qt) || exit 1
+pin=$(printf '%s\n' "$out" | sed -n 's/^D //p' | head -n 1)
+[[ -n "$pin" ]] || exit 1
+printf '%s\n' "$pin"
