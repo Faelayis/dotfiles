@@ -27,3 +27,6 @@ fi
 if (( $+functions[zinit] )) && [[ -f "$HOME/Documents/GitHub/faelayis/dotfiles/zsh/zinit.sh" ]]; then
    source "$HOME/Documents/GitHub/faelayis/dotfiles/zsh/zinit.sh"
 fi
+
+# bun completions
+[ -s "/home/fae/.bun/_bun" ] && source "/home/fae/.bun/_bun"
