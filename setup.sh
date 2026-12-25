@@ -36,20 +36,48 @@ link_item "$REPO_DIR/git/.gitconfig" "$HOME/.gitconfig"
 # Terminal, Prompt & CLI
 link_item "$REPO_DIR/shell/fish/config.fish" "$HOME/.config/fish/config.fish"
 link_item "$REPO_DIR/shell/kitty/kitty.conf" "$HOME/.config/kitty/kitty.conf"
+link_item "$REPO_DIR/shell/kitty/smart_copy.py" "$HOME/.config/kitty/smart_copy.py"
 link_item "$REPO_DIR/starship/starship.toml" "$HOME/.config/starship.toml"
 link_item "$REPO_DIR/topgrade/topgrade.toml" "$HOME/.config/topgrade.toml"
 
 # Hyprland (individual items so Lucid auto-generated colors.conf & lucid-glass.lua stay untouched)
 for item in "$REPO_DIR/hypr/"*; do
    name="$(basename "$item")"
+   if [ "$name" = "patches" ]; then
+      continue
+   fi
    link_item "$item" "$HOME/.config/hypr/$name"
 done
 
 # Lucid user configs
 for item in "$REPO_DIR/lucid/"*; do
    name="$(basename "$item")"
+   if [ "$name" = "share-picker" ] || [ "$name" = "lucid-askpass" ] || [ "$name" = "patches" ] || [ "$name" = "apply-lucid-patches.sh" ]; then
+      continue
+   fi
    link_item "$item" "$HOME/.config/lucid/$name"
 done
+
+# Matugen custom templates
+link_item "$REPO_DIR/matugen/templates/vscode-colors.json" "$HOME/.config/matugen/templates/vscode-colors.json"
+
+# Lucid custom screen-share picker & auth helper
+link_item "$REPO_DIR/lucid/share-picker/share-picker.qml" "$HOME/.config/quickshell/share-picker.qml"
+link_item "$REPO_DIR/lucid/share-picker/lucidshare" "$HOME/.config/quickshell/lucidshare"
+link_item "$REPO_DIR/lucid/share-picker/lucid-share-picker" "$HOME/.local/bin/lucid-share-picker"
+link_item "$REPO_DIR/lucid/lucid-askpass" "$HOME/.local/bin/lucid-askpass"
+
+# Ensure Lucid's hyprland.lua loads hypr-user.lua (idempotent after Lucid updates)
+HYPR_MAIN="$HOME/.config/hypr/hyprland.lua"
+if [ -f "$HYPR_MAIN" ] && ! grep -qF 'require("hypr-user")' "$HYPR_MAIN"; then
+   printf '\nrequire("hypr-user")\n' >> "$HYPR_MAIN"
+   echo "patched: $HYPR_MAIN -> added require(\"hypr-user\")"
+fi
+
+# Re-apply personal Lucid QML & Hyprland module patches (idempotent after Lucid updates)
+if [ -x "$REPO_DIR/lucid/apply-lucid-patches.sh" ]; then
+   "$REPO_DIR/lucid/apply-lucid-patches.sh"
+fi
 
 # Bootstrap Zinit
 ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
