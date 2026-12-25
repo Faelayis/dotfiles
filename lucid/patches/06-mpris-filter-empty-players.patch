@@ -1,0 +1,52 @@
+--- a/lucidbar/Mpris.qml
++++ b/lucidbar/Mpris.qml
+@@ -27,6 +27,8 @@
+             const p = list[i];
+             if (p.dbusName && p.dbusName.indexOf("playerctld") !== -1)
+                 continue;
++            if (!p.isPlaying && !p.trackTitle && !p.canPlay)
++                continue;
+ 
+             out.push(p);
+         }
+--- a/lucidlock/LockMedia.qml
++++ b/lucidlock/LockMedia.qml
+@@ -17,7 +17,11 @@
+     readonly property bool ownCard: !lm.carded
+     readonly property real cardW: lm.carded ? lm.avail : Math.min(lm.avail, Theme.dp(lm.style === "compact" ? 380 : 440))
+ 
+-    readonly property var players: Mpris.players.values
++    readonly property var players: Mpris.players.values.filter((p) => {
++        if (p.dbusName && p.dbusName.indexOf("playerctld") !== -1)
++            return false;
++        return p.isPlaying || !!p.trackTitle || p.canPlay;
++    })
+     // the one the user is most likely to mean
+     readonly property var player: {
+         for (var i = 0; i < lm.players.length; i++) {
+--- a/lucidwidgets/LyricsWidget.qml
++++ b/lucidwidgets/LyricsWidget.qml
+@@ -9,7 +9,9 @@
+     id: w
+ 
+     readonly property var players: Mpris.players.values.filter((p) => {
+-        return !(p.dbusName && p.dbusName.indexOf("playerctld") !== -1);
++        if (p.dbusName && p.dbusName.indexOf("playerctld") !== -1)
++            return false;
++        return p.isPlaying || !!p.trackTitle || p.canPlay;
+     })
+     readonly property var player: {
+         for (var i = 0; i < w.players.length; i++) {
+--- a/lucidwidgets/MediaWidget.qml
++++ b/lucidwidgets/MediaWidget.qml
+@@ -10,7 +10,9 @@
+     id: w
+ 
+     readonly property var players: Mpris.players.values.filter((p) => {
+-        return !(p.dbusName && p.dbusName.indexOf("playerctld") !== -1);
++        if (p.dbusName && p.dbusName.indexOf("playerctld") !== -1)
++            return false;
++        return p.isPlaying || !!p.trackTitle || p.canPlay;
+     })
+     readonly property var player: {
+         for (var i = 0; i < w.players.length; i++) {

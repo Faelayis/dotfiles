@@ -1,0 +1,30 @@
+--- a/Lockscreen.qml
++++ b/Lockscreen.qml
+@@ -105,9 +105,6 @@
+         return "none";
+     }
+     readonly property string statusText: {
+-        if (root.granted)
+-            return I18n.tr("Welcome back");
+-
+         if (root.lockedOut)
+             return I18n.tr("Too many attempts — try again in %1", root.humanSecs(root.lockoutLeft));
+ 
+@@ -447,15 +444,8 @@
+         root.pending = "";
+         root.phase = "granted";
+         root.attempts = 0;
+-        // let the lock be seen opening; the surface leaves a beat later
+-        graceOut.restart();
+-    }
+-
+-    Timer {
+-        id: graceOut
+-
+-        interval: 520
+-        onTriggered: root.leaving = true
++        // unlock immediately without holding for "Welcome back"
++        root.leaving = true;
+     }
+ 
+     signal failed()

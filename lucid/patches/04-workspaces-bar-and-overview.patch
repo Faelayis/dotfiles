@@ -1,0 +1,298 @@
+--- a/lucidbar/Workspaces.qml
++++ b/lucidbar/Workspaces.qml
+@@ -81,6 +81,27 @@
+     // keeps to the first few and whatever is open past them
+     readonly property int slotCount: Math.max(Monitors.workspaceCount, root.highestWorkspaceId)
+     readonly property int barCount: Math.max(root.maxWorkspaces, root.highestWorkspaceId)
++    // visual order of regular bar slots: existing workspaces (plus workspacesShown)
++    // grouped by display (main first), then by workspace id, hiding empty gaps
++    readonly property var barOrder: {
++        const ids = [];
++        for (let i = 0; i < root.barCount; i++) {
++            if (root.wsAt(i) !== null || i < root.maxWorkspaces)
++                ids.push(i);
++        }
++        if (!root.multiDisplay)
++            return ids;
++
++        const rank = (idx) => {
++            const k = idx >= 0 && idx < root.slotDisplays.length ? root.slotDisplays[idx] : "";
++            const at = k !== "" ? Monitors.orderedKeys.indexOf(k) : -1;
++            return at >= 0 ? at : Monitors.orderedKeys.length;
++        };
++        return ids.sort((a, b) => {
++            const d = rank(a) - rank(b);
++            return d !== 0 ? d : a - b;
++        });
++    }
+     // with more than one display, each workspace shows which one it is on,
+     // numbered as the Displays page and its Identify overlay number them
+     readonly property bool multiDisplay: Prefs.workspacesByDisplay && Monitors.workspaceKeys.length > 1
+@@ -207,17 +228,22 @@
+     property real dotsWidthAnim: root.dotsWidth
+     readonly property int compactWidth: Math.round(root.dotsWidthAnim) + root.horizontalPadding * 2
+     property real wheelAccum: 0
++    // the screen where the overview was opened, captured on expand so it stays
++    // on that monitor through its close animation
++    property var overviewScreen: null
++    readonly property var activeOverviewScreen: root.overviewScreen || (root.hostWindow ? root.hostWindow.screen : null)
++    readonly property string overviewMonitorKey: Monitors.keyOf(root.activeOverviewScreen)
+     readonly property var refMonitor: {
+-        if (root.hostWindow && root.hostWindow.screen) {
+-            const m = Hyprland.monitorFor(root.hostWindow.screen);
++        if (root.activeOverviewScreen) {
++            const m = Hyprland.monitorFor(root.activeOverviewScreen);
+             if (m)
+                 return m;
+ 
+         }
+         return Hyprland.focusedMonitor;
+     }
+-    readonly property real screenW: root.hostWindow && root.hostWindow.screen ? root.hostWindow.screen.width : 1920
+-    readonly property real screenH: root.hostWindow && root.hostWindow.screen ? root.hostWindow.screen.height : 1080
++    readonly property real screenW: root.activeOverviewScreen ? root.activeOverviewScreen.width : 1920
++    readonly property real screenH: root.activeOverviewScreen ? root.activeOverviewScreen.height : 1080
+     readonly property real tileAspect: {
+         const m = root.refMonitor;
+         if (!m || !m.width || !m.height)
+@@ -251,7 +277,8 @@
+     // where it hangs on screen: under a top bar, or near the top over a bottom one
+     // from where the row rests, not where it is: the overview's window is sized by
+     // this, and following the row as it slides resized that window every frame
+-    readonly property real slideRestY: Prefs.barBottom || !root.hostWindow ? root.slideGap * 2 : root.hostWindow.margins.top + (root.hostWindow.topInset !== undefined ? root.hostWindow.topInset : root.y) + root.compactHeight + root.slideGap
++    readonly property bool overviewHasBar: !!root.hostWindow && !!root.hostWindow.screen && root.activeOverviewScreen === root.hostWindow.screen
++    readonly property real slideRestY: Prefs.barBottom || !root.overviewHasBar ? root.slideGap * 2 : root.hostWindow.margins.top + (root.hostWindow.topInset !== undefined ? root.hostWindow.topInset : root.y) + root.compactHeight + root.slideGap
+     // the overview's own surface, once the bar has made it
+     readonly property var overviewWin: overviewLoader.item
+     // the wallpaper each tile shows: a live one's still frame is fine here
+@@ -280,13 +307,15 @@
+         const keys = Monitors.workspaceKeys;
+         const fm = Hyprland.focusedMonitor;
+         const fk = fm ? Monitors.keyFor(fm.name, fm.description) : "";
+-        const here = keys.indexOf(fk) !== -1 ? fk : keys[0];
++        const target = root.overviewMonitorKey !== "" && keys.indexOf(root.overviewMonitorKey) !== -1 ? root.overviewMonitorKey : (keys.indexOf(fk) !== -1 ? fk : keys[0]);
++        const mainKey = Monitors.keyOf(Monitors.mainScreen);
++        const visibleKeys = target && target !== mainKey ? [target] : keys;
+         const out = [];
+-        for (const k of keys) {
++        for (const k of visibleKeys) {
+             const slots = [];
+             for (let i = 0; i < root.slotCount; i++) {
+                 const d = root.slotDisplays[i];
+-                if (shown(i) && (keys.indexOf(d) !== -1 ? d : here) === k)
++                if (shown(i) && (keys.indexOf(d) !== -1 ? d : target) === k)
+                     slots.push(i);
+ 
+             }
+@@ -571,7 +600,7 @@
+ 
+     // two cells share a run when both are in use and no display gap parts them
+     function joined(a, b) {
+-        return a >= 0 && b < root.barCount && root.slotOccupied(a) && root.slotOccupied(b) && !root.startsGroup(b);
++        return a >= 0 && b >= 0 && a < root.barCount && b < root.barCount && root.slotOccupied(a) && root.slotOccupied(b) && !root.startsGroup(b);
+     }
+ 
+     function dealShape(prev) {
+@@ -652,9 +681,17 @@
+         return root.multiDisplay && key !== "" ? Monitors.numberFor(key) : "";
+     }
+ 
+-    // a run of workspaces on one display starts wherever the display changes
++    // a run of workspaces on one display starts wherever the display changes in visual bar order
+     function startsGroup(index) {
+-        return root.multiDisplay && index >= 0 && index < root.slotCount && (index === 0 || root.slotDisplays[index] !== root.slotDisplays[index - 1]);
++        if (!root.multiDisplay || index < 0 || index >= root.barCount)
++            return false;
++
++        const pos = root.barOrder.indexOf(index);
++        if (pos <= 0)
++            return pos === 0;
++
++        const prev = root.barOrder[pos - 1];
++        return root.slotDisplays[index] !== root.slotDisplays[prev];
+     }
+ 
+     // the room ahead of a run: a gap from the run before, and on hover its badge
+@@ -662,13 +699,32 @@
+         if (!root.startsGroup(index))
+             return 0;
+ 
+-        const gap = index > 0 ? root.displayGap : 0;
++        const pos = root.barOrder.indexOf(index);
++        const gap = pos > 0 ? root.displayGap : 0;
+         return gap + (root.rowHovered && root.displayNumber(index) !== "" ? root.badgeSize + root.badgeGap : 0);
+     }
+ 
+-    // the overview's slots past the bar's count have no dot
++    // 1-based sequential label within each display's group on the bar
++    function barNumber(index) {
++        if (!root.multiDisplay)
++            return index + 1;
++
++        const pos = root.barOrder.indexOf(index);
++        if (pos < 0)
++            return index + 1;
++
++        const key = root.slotDisplays[index];
++        let n = 0;
++        for (let p = 0; p <= pos; p++) {
++            if (root.slotDisplays[root.barOrder[p]] === key)
++                n++;
++        }
++        return n;
++    }
++
++    // the overview's slots past the bar's count (or hidden empty gaps) have no dot
+     function onBar(index) {
+-        return index < root.barCount || index >= root.slotCount;
++        return (index < root.barCount && root.barOrder.indexOf(index) !== -1) || index >= root.slotCount;
+     }
+ 
+     function slotLead(index) {
+@@ -677,7 +733,20 @@
+ 
+     function slotX(index) {
+         let x = 0;
+-        for (let i = 0; i < index; i++) {
++        if (index < root.slotCount) {
++            const pos = root.barOrder.indexOf(index);
++            const limit = pos >= 0 ? pos : root.barOrder.length;
++            for (let p = 0; p < limit; p++) {
++                const s = root.barOrder[p];
++                x += root.slotLead(s) + root.slotWidth(s) + root.dotGap;
++            }
++            return x + root.slotLead(index);
++        }
++        for (let p = 0; p < root.barOrder.length; p++) {
++            const s = root.barOrder[p];
++            x += root.slotLead(s) + root.slotWidth(s) + root.dotGap;
++        }
++        for (let i = root.slotCount; i < index; i++) {
+             if (root.onBar(i))
+                 x += root.slotLead(i) + root.slotWidth(i) + root.dotGap;
+ 
+@@ -1055,6 +1124,9 @@
+     property int compactFadePause: 0
+ 
+     onExpandedChanged: {
++        if (root.expanded)
++            root.overviewScreen = Monitors.focusedScreen || (root.hostWindow ? root.hostWindow.screen : null);
++
+         root.revealDuration = Theme.barMs(root.expanded ? 420 : 200);
+         root.slideDuration = root.expanded ? Theme.barDurEnter : Theme.barDurExit;
+         root.slideCurve = root.expanded ? Theme.easeEmphasizedDecel : Theme.easeEmphasizedAccel;
+@@ -1391,8 +1463,8 @@
+             Binding {
+                 target: overviewWin
+                 property: "screen"
+-                value: root.hostWindow ? root.hostWindow.screen : null
+-                when: !!root.hostWindow && !!root.hostWindow.screen
++                value: root.activeOverviewScreen
++                when: !!root.activeOverviewScreen
+             }
+ 
+             anchors {
+@@ -1687,8 +1759,11 @@
+ 
+                                 required property int index
+                                 readonly property bool occupied: root.slotOccupied(run.index)
+-                                readonly property bool joinL: run.occupied && root.joined(run.index - 1, run.index)
+-                                readonly property bool joinR: run.occupied && root.joined(run.index, run.index + 1)
++                                readonly property int barPos: root.barOrder.indexOf(run.index)
++                                readonly property int prevSlot: run.barPos > 0 ? root.barOrder[run.barPos - 1] : -1
++                                readonly property int nextSlot: run.barPos >= 0 && run.barPos + 1 < root.barOrder.length ? root.barOrder[run.barPos + 1] : -1
++                                readonly property bool joinL: run.occupied && run.prevSlot >= 0 && root.joined(run.prevSlot, run.index)
++                                readonly property bool joinR: run.occupied && run.nextSlot >= 0 && root.joined(run.index, run.nextSlot)
+                                 readonly property real cap: Theme.pill(run.height)
+                                 property real leftRadius: run.joinL ? 0 : run.cap
+                                 property real rightRadius: run.joinR ? 0 : run.cap
+@@ -1703,8 +1778,8 @@
+                                 bottomLeftRadius: run.leftRadius
+                                 topRightRadius: run.rightRadius
+                                 bottomRightRadius: run.rightRadius
+-                                opacity: run.occupied ? 1 : 0
+-                                visible: opacity > 0.01
++                                opacity: run.occupied && root.onBar(run.index) ? 1 : 0
++                                visible: root.onBar(run.index) && opacity > 0.01
+ 
+                                 Behavior on leftRadius {
+                                     NumberAnimation {
+@@ -1815,7 +1890,8 @@
+                                 y: (parent.height - height) / 2
+                                 width: root.slotWidth(dot.index)
+                                 height: root.slotHeight(dot.index)
+-                                opacity: root.sinkFade
++                                visible: root.onBar(dot.index)
++                                opacity: root.onBar(dot.index) ? root.sinkFade : 0
+ 
+                                 NumberAnimation {
+                                     id: morphAnim
+@@ -1886,7 +1962,7 @@
+                                 // hovering elsewhere, the one in use keeps the accent
+                                 Text {
+                                     anchors.centerIn: parent
+-                                    text: dot.wsId
++                                    text: root.barNumber(dot.index)
+                                     opacity: root.showNumbers ? 1 : 0
+                                     scale: root.showNumbers ? 1 : 0.6
+                                     visible: opacity > 0.01
+@@ -2961,15 +3037,57 @@
+                             ScreencopyView {
+                                 id: preview
+ 
++                                property bool retrying: false
++                                property bool needsReset: false
++                                property int retryCount: 0
++
+                                 anchors.centerIn: parent
+                                 constraintSize.width: thumb.width
+                                 constraintSize.height: thumb.height
+-                                captureSource: root.everExpanded && thumb.toplevel ? thumb.toplevel.wayland : null
++                                captureSource: root.everExpanded && !preview.retrying && thumb.toplevel ? thumb.toplevel.wayland : null
+                                 live: root.expanded
+                                 visible: thumb.everHadContent || hasContent
+                                 onHasContentChanged: {
+-                                    if (hasContent)
++                                    if (hasContent) {
+                                         thumb.everHadContent = true;
++                                        preview.retryCount = 0;
++                                        preview.needsReset = false;
++                                    }
++                                }
++                                onStopped: {
++                                    if (!root.expanded) {
++                                        preview.needsReset = true;
++                                        return ;
++                                    }
++                                    if (thumb.toplevel && preview.retryCount < 3 && !previewRetry.running) {
++                                        preview.retryCount++;
++                                        preview.retrying = true;
++                                        previewRetry.restart();
++                                    }
++                                }
++
++                                Timer {
++                                    id: previewRetry
++
++                                    interval: 80
++                                    onTriggered: preview.retrying = false
++                                }
++
++                                Connections {
++                                    target: root
++
++                                    function onExpandedChanged() {
++                                        if (root.expanded && preview.needsReset && thumb.toplevel) {
++                                            preview.needsReset = false;
++                                            preview.retryCount = 0;
++                                            preview.retrying = true;
++                                            previewRetry.restart();
++                                        } else if (!root.expanded) {
++                                            previewRetry.stop();
++                                            preview.retrying = false;
++                                            preview.retryCount = 0;
++                                        }
++                                    }
+ 
+                                 }
+ 

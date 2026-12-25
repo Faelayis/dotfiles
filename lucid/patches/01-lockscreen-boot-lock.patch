@@ -1,0 +1,92 @@
+--- a/Lockscreen.qml
++++ b/Lockscreen.qml
+@@ -16,6 +16,8 @@
+ 
+     // ── session ────────────────────────────────────────────────────────────
+     property bool locked: false
++    // true when locked automatically on boot so the surface uses a snappy fade-in
++    property bool bootLock: false
+     // the surface is playing its exit and must not accept anything more
+     property bool leaving: false
+     // glance shows the day; focus shows the field. typing crosses over
+@@ -305,6 +307,7 @@
+     // seeThrough stays set until the next lock, or the last clear frame turns black
+     function release() {
+         root.locked = false;
++        root.bootLock = false;
+         root.leaving = false;
+         root.focused = false;
+         root.reset();
+@@ -1088,12 +1091,27 @@
+         Quickshell.execDetached(["busctl", "--system", "call", "org.freedesktop.login1", "/org/freedesktop/login1/session/auto", "org.freedesktop.login1.Session", "SetLockedHint", "b", root.locked ? "true" : "false"]);
+     }
+ 
++    FileView {
++        id: bootLockFlag
++
++        path: root.captureDir + "/lucid-boot-lock"
++        blockLoading: true
++        printErrors: false
++    }
++
+     onLockedChanged: root.pushLockedHint()
+     Component.onCompleted: {
+-        root.pushLockedHint();
+         root.restoreXray();
+         root.forgetCaptures();
+         paperSettle.restart();
++        if (bootLockFlag.text().trim() !== "") {
++            Quickshell.execDetached(["rm", "-f", bootLockFlag.path]);
++            root.bootLock = true;
++            root.lockNow();
++            Quickshell.execDetached(["sh", "-c", "pgrep -x awww-daemon >/dev/null || exec awww-daemon"]);
++        } else {
++            root.pushLockedHint();
++        }
+     }
+ 
+     IpcHandler {
+--- a/lucidlock/LockSurface.qml
++++ b/lucidlock/LockSurface.qml
+@@ -158,7 +158,7 @@
+         target: surface
+         property: "t"
+         to: 1
+-        duration: surface.dive ? Theme.ms(1100) : Theme.ms(900)
++        duration: surface.dive ? Theme.ms(1100) : (Lockscreen.bootLock ? Theme.ms(240) : Theme.ms(900))
+     }
+ 
+     // the exit is its own gesture, not the arrival run backwards
+--- a/shell.qml
++++ b/shell.qml
+@@ -28,6 +28,11 @@
+ ShellRoot {
+     id: root
+ 
++    // Keep the session lock first so boot-lock grabs the screen before bars/docks render
++    Lock {
++        id: lockMod
++    }
++
+     // singletons are made lazily, and these have to be up before anything
+     // asks: the KDE Connect bridge and its ipc target, the bluez extras, the
+     // idle daemon, which owns hypridle.conf, the environment, which owns
+@@ -48,6 +53,7 @@
+     // line, which has to be listening before the app is opened, and the
+     // always-on display, which watches the idle time whether or not it shows
+     Component.onCompleted: {
++        void Lockscreen.locked;
+         void KdeConnect.installed;
+         void Bt.present;
+         void BtReceive.status;
+@@ -2329,10 +2335,6 @@
+         osd: osdMod
+     }
+ 
+-    Lock {
+-        id: lockMod
+-    }
+-
+     AodWindow {
+     }
+ 

@@ -1,0 +1,131 @@
+--- a/Tray.qml
++++ b/Tray.qml
+@@ -153,17 +153,9 @@
+         return "file://" + raw.substring(q + 6) + "/" + name.substring(name.lastIndexOf("/") + 1);
+     }
+ 
+-    // lucid's icon for the app, unless legacy icons are on or lucid draws none.
+-    // a hardware or service icon shows a state (signal, charge), so it keeps its own
++    // always use the app's own icon in the tray instead of Lucid's tonal icon set
+     function slotOf(item) {
+-        if (Prefs.envLegacyIcons || !item || item.category === Category.Hardware || item.category === Category.SystemServices)
+-            return "";
+-
+-        const id = root.isElectron(item) ? "" : (item.id || "");
+-        const name = item.title || item.tooltipTitle || "";
+-        const raw = item.icon || "";
+-        const icon = raw.indexOf("image://icon/") === 0 ? raw.slice(13).split("?")[0] : "";
+-        return LucidIcons.slotFor(id || name, icon, name);
++        return "";
+     }
+ 
+     // a menu label without its access keys: "_Off" reads "Off", "__" is one "_"
+--- a/lucidbar/BarAppIcon.qml
++++ b/lucidbar/BarAppIcon.qml
+@@ -10,7 +10,8 @@
+     property string source: ""
+     property real size: Theme.dp(24)
+     property bool hovered: false
+-    readonly property string lucidSlot: !appIcon.app || Prefs.envLegacyIcons ? "" : LucidIcons.slotFor(appIcon.app.appId, appIcon.app.icon, appIcon.app.name)
++    // always use the app's own icon on the bar instead of Lucid's tonal icon set
++    readonly property string lucidSlot: ""
+ 
+     width: appIcon.size
+     height: appIcon.size
+--- a/luciddocks/DockItem.qml
++++ b/luciddocks/DockItem.qml
+@@ -80,8 +80,8 @@
+     })
+ 
+     readonly property string iconSource: IconTheme.resolve(dockItem.iconName)
+-    // the app's tile in lucid's icons, "" for legacy icons or an app it lacks
+-    readonly property string lucidSlot: Prefs.envLegacyIcons || dockItem.iconContent !== null ? "" : LucidIcons.slotFor(dockItem.appId, dockItem.iconName, dockItem.displayName)
++    // always use the app's own icon on the dock instead of Lucid's tonal icon set
++    readonly property string lucidSlot: ""
+     // lucid's own apps and the built-in pins are stored in English and shown in the shell's language
+     readonly property string shownName: OwnApps.shown(dockItem.appId, dockItem.displayName)
+     readonly property string monogram: dockItem.shownName !== "" ? dockItem.shownName.charAt(0).toUpperCase() : "?"
+--- a/luciddocks/LauncherList.qml
++++ b/luciddocks/LauncherList.qml
+@@ -453,7 +453,8 @@
+             required property string payload
+             required property string appSlot
+             required property int index
+-            readonly property bool tonal: rowItem.appSlot !== "" && !Prefs.envLegacyIcons
++            // always use the app's own icon in search results instead of Lucid's tonal icon set
++            readonly property bool tonal: false
+             readonly property bool isHeader: rowItem.kind === "header"
+             readonly property bool isCalc: rowItem.kind === "calc"
+             readonly property bool selected: list.currentIndex === rowItem.index && rowItem.selectable
+--- a/luciddocks/StackPopup.qml
++++ b/luciddocks/StackPopup.qml
+@@ -27,7 +27,8 @@
+     property bool popupVisible: false
+     property string appId: ""
+     property string iconName: ""
+-    readonly property string lucidSlot: Prefs.envLegacyIcons ? "" : LucidIcons.slotFor(popup.appId, popup.iconName, "")
++    // always use the app's own icon in dock stack popups
++    readonly property string lucidSlot: ""
+     property string launchCommand: ""
+     property var groups: []
+     property int activeWorkspaceId: -1
+@@ -150,12 +151,58 @@
+                         ScreencopyView {
+                             id: preview
+ 
++                            property bool retrying: false
++                            property bool needsReset: false
++                            property int retryCount: 0
++
+                             anchors.centerIn: parent
+                             constraintSize.width: mainCard.width
+                             constraintSize.height: mainCard.height
+-                            captureSource: entry.toplevel ? entry.toplevel.wayland : null
++                            captureSource: !preview.retrying && entry.toplevel ? entry.toplevel.wayland : null
+                             live: popup.popupVisible
+                             visible: preview.hasContent
++                            onHasContentChanged: {
++                                if (preview.hasContent) {
++                                    preview.retryCount = 0;
++                                    preview.needsReset = false;
++                                }
++                            }
++                            onStopped: {
++                                if (!popup.popupVisible) {
++                                    preview.needsReset = true;
++                                    return ;
++                                }
++                                if (entry.toplevel && preview.retryCount < 3 && !previewRetry.running) {
++                                    preview.retryCount++;
++                                    preview.retrying = true;
++                                    previewRetry.restart();
++                                }
++                            }
++
++                            Timer {
++                                id: previewRetry
++
++                                interval: 80
++                                onTriggered: preview.retrying = false
++                            }
++
++                            Connections {
++                                target: popup
++
++                                function onPopupVisibleChanged() {
++                                    if (popup.popupVisible && preview.needsReset && entry.toplevel) {
++                                        preview.needsReset = false;
++                                        preview.retryCount = 0;
++                                        preview.retrying = true;
++                                        previewRetry.restart();
++                                    } else if (!popup.popupVisible) {
++                                        previewRetry.stop();
++                                        preview.retrying = false;
++                                        preview.retryCount = 0;
++                                    }
++                                }
++
++                            }
+ 
+                             transform: Scale {
+                                 id: coverScale

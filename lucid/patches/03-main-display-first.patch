@@ -1,0 +1,30 @@
+--- a/Monitors.qml
++++ b/Monitors.qml
+@@ -857,12 +857,21 @@
+         return out;
+     }
+ 
+-    // the outputs left to right, which is the order a person describes them in
+-    readonly property var orderedKeys: root.shellKeys.slice().sort((a, b) => {
+-        const x = root.output(a);
+-        const y = root.output(b);
+-        return (x ? x.x : 0) - (y ? y.x : 0) || (x ? x.y : 0) - (y ? y.y : 0);
+-    })
++    // main display is always 1, remaining displays follow left to right
++    readonly property var orderedKeys: {
++        const main = root.keyOf(root.mainScreen);
++        return root.shellKeys.slice().sort((a, b) => {
++            if (a === main && b !== main)
++                return -1;
++
++            if (b === main && a !== main)
++                return 1;
++
++            const x = root.output(a);
++            const y = root.output(b);
++            return (x ? x.x : 0) - (y ? y.x : 0) || (x ? x.y : 0) - (y ? y.y : 0);
++        });
++    }
+ 
+     // "shell" | "bar" | "dock" -> the key it landed on, "" for automatic, or
+     // null if the spec named nothing live
